@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IGNITE V80 | Promoção 2 por R$ 144</title>
+  <meta name="description" content="IGNITE V80: leve 2 unidades por R$ 144. Promoção de 5 a 15 de dezembro de 2026.">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div id="age-gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+    <h2 id="gate-title">Você tem mais de 18 anos?</h2>
+    <p>Este site é apenas para maiores de 18 anos. O produto contém nicotina.</p>
+    <div class="gate-actions">
+      <button type="button" id="gate-yes" class="btn">Sim</button>
+      <button type="button" id="gate-no" class="btn btn-ghost">Não</button>
+    </div>
+  </div>
+
+  <main id="content">
+    <header class="top">
+      <a href="index.html" class="wordmark">IGNITE V80</a>
+      <a href="produto.html" class="top-link">Comprar</a>
+    </header>
+
+    <section class="hero">
+      <p class="ghost" aria-hidden="true">WATERMELON</p>
+      <h1 class="display-xl" data-show="active">
+        <span class="l">Dois</span>
+        <span class="l">por</span>
+        <span class="l melon">R$&nbsp;144</span>
+      </h1>
+      <h1 class="display-xl" data-show="before after" hidden>
+        <span class="l">IGNITE</span>
+        <span class="l melon">V80</span>
+      </h1>
+      <p class="lede" data-show="active">Leve 2 unidades por R$ 144. Normal: R$ 120 cada. Os sabores podem ser misturados.</p>
+      <p class="lede" data-show="before after" hidden>R$ 120 cada unidade. Sete sabores.</p>
+      <a class="btn" href="produto.html">Comprar</a>
+    </section>
+
+    <div class="spin" id="spin">
+      <div class="stage">
+        <canvas id="v80" role="img" aria-label="IGNITE V80 Watermelon Ice, girando conforme você rola a página"></canvas>
+        <div class="chapters">
+          <p class="chapter" data-from="0" data-to="0.34">IGNITE V80</p>
+          <p class="chapter" data-from="0.34" data-to="0.67">Watermelon Ice</p>
+          <p class="chapter" data-from="0.67" data-to="1.01">Sete sabores</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="promo">
+      <div class="promo-copy" data-show="active">
+        <p class="price-big">R$ 144</p>
+        <p class="promo-sub">2 unidades, sabores misturados.</p>
+        <p class="muted">Preço normal: R$ 120 cada.</p>
+      </div>
+
+      <div class="promo-copy" data-show="before" hidden>
+        <p class="price-big">R$ 120</p>
+        <p class="promo-sub">Cada unidade. A promoção de 2 por R$ 144 começa em 5 de dezembro.</p>
+      </div>
+
+      <div class="promo-copy" data-show="after" hidden>
+        <p class="price-big">R$ 120</p>
+        <p class="promo-sub">Cada unidade. A promoção de 2 por R$ 144 terminou em 15 de dezembro.</p>
+      </div>
+
+      <div class="promo-copy" data-show="before active" hidden>
+        <p class="cd-label" data-cd-label></p>
+        <div class="cd" data-countdown>
+          <div><b data-cd="d">00</b><span>dias</span></div>
+          <div><b data-cd="h">00</b><span>horas</span></div>
+          <div><b data-cd="m">00</b><span>minutos</span></div>
+          <div><b data-cd="s">00</b><span>segundos</span></div>
+        </div>
+      </div>
+
+      <div class="promo-copy promo-cta">
+        <a class="btn" href="produto.html">Comprar</a>
+        <p class="muted small">Promoção de 5/12/2026 às 00:00 a 15/12/2026 às 23:59, horário de Brasília.</p>
+      </div>
+    </section>
+
+    <section class="flavors">
+      <h2 class="display-l">Sete sabores</h2>
+      <ul class="flavor-list">
+        <li><a href="produto.html">Watermelon Ice</a></li>
+        <li><a href="produto.html">Strawberry Ice</a></li>
+        <li><a href="produto.html">Banana Ice</a></li>
+        <li><a href="produto.html">Strawberry Kiwi</a></li>
+        <li><a href="produto.html">Passion Fruit Sour Kiwi</a></li>
+        <li><a href="produto.html">Strawberry Mango</a></li>
+        <li><a href="produto.html">Mint Ice</a></li>
+      </ul>
+    </section>
+
+    <section class="notice">
+      <!-- Aviso obrigatório de nicotina: inserir texto aprovado aqui. -->
+      <p>[Aviso obrigatório de nicotina: inserir texto]</p>
+    </section>
+
+    <footer>
+      <p>[Razão social]</p>
+      <p>[CNPJ / documento fiscal]</p>
+      <p>[Endereço]</p>
+      <p>[Contato]</p>
+    </footer>
+  </main>
+
+  <script src="js/site.js"></script>
+  <script src="js/fx.js"></script>
+  <script type="module" src="js/hero-3d.js"></script>
+</body>
+</html>
