@@ -5,17 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Escolha os sabores | IGNITE V80</title>
   <meta name="description" content="Escolha os sabores do IGNITE V80 e monte o seu pedido.">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    (function (d) {
+      d.classList.add("js");
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("rm");
+      try {
+        if (sessionStorage.getItem("ageOk") !== "1") d.classList.add("gate-open");
+      } catch (e) {
+        d.classList.add("gate-open");
+      }
+    })(document.documentElement);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
   <canvas id="fx" aria-hidden="true"></canvas>
 
-  <div id="age-gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+  <div id="age-gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
     <h2 id="gate-title">Você tem mais de 18 anos?</h2>
     <p>Este site é apenas para maiores de 18 anos. O produto contém nicotina.</p>
     <div class="gate-actions">
@@ -31,82 +41,88 @@
     </header>
 
     <section class="picker">
-      <h1>Escolha os sabores</h1>
-      <img class="product-shot" src="assets/produto.jpg" alt="IGNITE V80" width="800" height="800">
-      <p class="lede" data-show="active">Dois por R$ 144. Misture os sabores como quiser.</p>
-      <p class="lede" data-show="before after" hidden>R$ 120 cada unidade. Misture os sabores como quiser.</p>
+      <div class="picker-head">
+        <div>
+          <h1 id="picker-title">Escolha os sabores</h1>
+          <p class="lede" data-show="active">Dois por R$ 144. Misture os sabores como quiser. Unidade avulsa: R$ 120.</p>
+          <p class="lede" data-show="before after" hidden>R$ 120 cada unidade. Misture os sabores como quiser.</p>
+        </div>
+        <img class="product-shot" src="assets/v80-still.jpg" alt="IGNITE V80" width="720" height="900">
+      </div>
 
-      <ul class="flavor-list">
-        <li data-flavor="watermelon-ice">
-          <span>Watermelon Ice</span>
+      <ul class="rows">
+        <li class="row" data-flavor="watermelon-ice">
+          <span class="name"><span class="dot" style="--c:#FF4D5E"></span>Watermelon Ice</span>
           <div class="qty">
-            <button type="button" data-dec="watermelon-ice" aria-label="Diminuir Watermelon Ice">−</button>
-            <output data-out="watermelon-ice">0</output>
+            <button type="button" data-dec="watermelon-ice" aria-label="Diminuir Watermelon Ice" disabled>−</button>
+            <output data-out="watermelon-ice" aria-live="polite"><span>0</span></output>
             <button type="button" data-inc="watermelon-ice" aria-label="Aumentar Watermelon Ice">+</button>
           </div>
         </li>
-        <li data-flavor="strawberry-ice">
-          <span>Strawberry Ice</span>
+        <li class="row" data-flavor="strawberry-ice">
+          <span class="name"><span class="dot" style="--c:#FF6B9A"></span>Strawberry Ice</span>
           <div class="qty">
-            <button type="button" data-dec="strawberry-ice" aria-label="Diminuir Strawberry Ice">−</button>
-            <output data-out="strawberry-ice">0</output>
+            <button type="button" data-dec="strawberry-ice" aria-label="Diminuir Strawberry Ice" disabled>−</button>
+            <output data-out="strawberry-ice" aria-live="polite"><span>0</span></output>
             <button type="button" data-inc="strawberry-ice" aria-label="Aumentar Strawberry Ice">+</button>
           </div>
         </li>
-        <li data-flavor="banana-ice">
-          <span>Banana Ice</span>
+        <li class="row" data-flavor="banana-ice">
+          <span class="name"><span class="dot" style="--c:#F2C94C"></span>Banana Ice</span>
           <div class="qty">
-            <button type="button" data-dec="banana-ice" aria-label="Diminuir Banana Ice">−</button>
-            <output data-out="banana-ice">0</output>
+            <button type="button" data-dec="banana-ice" aria-label="Diminuir Banana Ice" disabled>−</button>
+            <output data-out="banana-ice" aria-live="polite"><span>0</span></output>
             <button type="button" data-inc="banana-ice" aria-label="Aumentar Banana Ice">+</button>
           </div>
         </li>
-        <li data-flavor="strawberry-kiwi">
-          <span>Strawberry Kiwi</span>
+        <li class="row" data-flavor="strawberry-kiwi">
+          <span class="name"><span class="dot" style="--c:#E8577A"></span>Strawberry Kiwi</span>
           <div class="qty">
-            <button type="button" data-dec="strawberry-kiwi" aria-label="Diminuir Strawberry Kiwi">−</button>
-            <output data-out="strawberry-kiwi">0</output>
+            <button type="button" data-dec="strawberry-kiwi" aria-label="Diminuir Strawberry Kiwi" disabled>−</button>
+            <output data-out="strawberry-kiwi" aria-live="polite"><span>0</span></output>
             <button type="button" data-inc="strawberry-kiwi" aria-label="Aumentar Strawberry Kiwi">+</button>
           </div>
         </li>
-        <li data-flavor="passion-fruit-sour-kiwi">
-          <span>Passion Fruit Sour Kiwi</span>
+        <li class="row" data-flavor="passion-fruit-sour-kiwi">
+          <span class="name"><span class="dot" style="--c:#A57BE0"></span>Passion Fruit Sour Kiwi</span>
           <div class="qty">
-            <button type="button" data-dec="passion-fruit-sour-kiwi" aria-label="Diminuir Passion Fruit Sour Kiwi">−</button>
-            <output data-out="passion-fruit-sour-kiwi">0</output>
+            <button type="button" data-dec="passion-fruit-sour-kiwi" aria-label="Diminuir Passion Fruit Sour Kiwi" disabled>−</button>
+            <output data-out="passion-fruit-sour-kiwi" aria-live="polite"><span>0</span></output>
             <button type="button" data-inc="passion-fruit-sour-kiwi" aria-label="Aumentar Passion Fruit Sour Kiwi">+</button>
           </div>
         </li>
-        <li data-flavor="strawberry-mango">
-          <span>Strawberry Mango</span>
+        <li class="row" data-flavor="strawberry-mango">
+          <span class="name"><span class="dot" style="--c:#F2994A"></span>Strawberry Mango</span>
           <div class="qty">
-            <button type="button" data-dec="strawberry-mango" aria-label="Diminuir Strawberry Mango">−</button>
-            <output data-out="strawberry-mango">0</output>
+            <button type="button" data-dec="strawberry-mango" aria-label="Diminuir Strawberry Mango" disabled>−</button>
+            <output data-out="strawberry-mango" aria-live="polite"><span>0</span></output>
             <button type="button" data-inc="strawberry-mango" aria-label="Aumentar Strawberry Mango">+</button>
           </div>
         </li>
-        <li data-flavor="mint-ice">
-          <span>Mint Ice</span>
+        <li class="row" data-flavor="mint-ice">
+          <span class="name"><span class="dot" style="--c:#5FD3BC"></span>Mint Ice</span>
           <div class="qty">
-            <button type="button" data-dec="mint-ice" aria-label="Diminuir Mint Ice">−</button>
-            <output data-out="mint-ice">0</output>
+            <button type="button" data-dec="mint-ice" aria-label="Diminuir Mint Ice" disabled>−</button>
+            <output data-out="mint-ice" aria-live="polite"><span>0</span></output>
             <button type="button" data-inc="mint-ice" aria-label="Aumentar Mint Ice">+</button>
           </div>
         </li>
       </ul>
     </section>
 
-    <aside class="summary" aria-live="polite">
+    <aside class="summary">
       <div>
         <p class="sum-units" id="sum-units">Nenhuma unidade</p>
         <p class="muted" id="sum-detail">Escolha pelo menos uma unidade.</p>
       </div>
-      <p class="sum-total" id="sum-total">R$ 0,00</p>
+      <p class="sum-total" id="sum-total" aria-live="polite">R$&nbsp;0,00</p>
       <button type="button" id="checkout" class="btn" disabled>Comprar</button>
-      <p class="muted" id="checkout-msg"></p>
+      <p class="muted" id="checkout-msg" role="status"></p>
     </aside>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
   <script src="js/site.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/produto.js"></script>
