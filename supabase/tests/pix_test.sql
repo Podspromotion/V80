@@ -3,10 +3,15 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 
+-- Começa do zero mesmo com dados locais (tudo volta no rollback do fim).
+delete from public.pix_historico;
+delete from public.pix_credenciais;
+delete from public.admins;
+
 -- Usuários de teste: um admin e um comum.
 insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-0000000000a1', 'admin@teste.local'),
-  ('00000000-0000-0000-0000-0000000000b2', 'comum@teste.local');
+  ('00000000-0000-0000-0000-0000000000a1', 'pgtap-admin@teste.invalid'),
+  ('00000000-0000-0000-0000-0000000000b2', 'pgtap-comum@teste.invalid');
 insert into public.admins (user_id) values ('00000000-0000-0000-0000-0000000000a1');
 
 -- Chaves e códigos usados abaixo.
@@ -94,7 +99,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2"}';
 select results_eq(
   'select acao, banco, feito_por_email from public.pix_historico_lista',
-  $$values ('ativada'::text, 'Banco B'::text, 'admin@teste.local'::text), ('desativada'::text, 'Banco A'::text, 'admin@teste.local'::text), ('ativada'::text, 'Banco A'::text, 'admin@teste.local'::text)$$,
+  $$values ('ativada'::text, 'Banco B'::text, 'pgtap-admin@teste.invalid'::text), ('desativada'::text, 'Banco A'::text, 'pgtap-admin@teste.invalid'::text), ('ativada'::text, 'Banco A'::text, 'pgtap-admin@teste.invalid'::text)$$,
   'histórico do painel, mais recente primeiro'
 );
 select is((select chave_mascarada from public.pix_historico_lista limit 1), '0f0e0d0c…0100', 'chave mascarada');
