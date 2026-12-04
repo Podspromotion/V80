@@ -369,5 +369,5 @@ Depende do usuário (spec, "O que depende do usuário"): projeto Supabase criado
 - [ ] **Step 1: Pedir ao usuário** a URL do projeto, a chave `anon` (pública) e o WhatsApp. Nunca pedir a senha do admin nem a `service_role`.
 - [ ] **Step 2: Migração em produção** — o usuário roda `npx supabase link --project-ref <ref>` e `npx supabase db push` (ou cola o SQL no SQL Editor), depois insere o `user_id` dele em `admins`. Conferir com ele, no SQL Editor: `select count(*) from admins` = 1.
 - [ ] **Step 3: Preencher `js/config.js`**, `node --test tests/` → 0 `fail`, commit `"Pix: configuração de produção"`.
-- [ ] **Step 4: `git push origin main`** e esperar o run "pages build and deployment" ficar `success` (`gh run list -R joaolucaspachecotavares-glitch/v80 -L1`, `gh run watch <id> --exit-status`).
+- [ ] **Step 4: `git push origin main`** e esperar o run "pages build and deployment" ficar `success` (`gh run list -R Podspromotion/V80 -L1`, `gh run watch <id> --exit-status`).
 - [ ] **Step 5: Conferir o site no ar** — o usuário cadastra a primeira credencial real no `admin.html` publicado (o 2FA é dele); então `pagamento.html` com um pedido mostra o Pix com valor certo (decodificar o QR), e sem credencial mostrava "Pagamento indisponível no momento".
