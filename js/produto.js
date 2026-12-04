@@ -148,13 +148,20 @@
   }
 
   // Pagamento por Pix: o pedido vai na sessão para pagamento.html (que recalcula o total).
+  // `n` marca este clique: um novo Comprar é um pedido novo, mesmo com os mesmos itens.
   window.startCheckout = function (o) {
+    var json = JSON.stringify({
+      items: o.items,
+      units: o.units,
+      n: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    });
     try {
-      sessionStorage.setItem("ig-pedido", JSON.stringify({ items: o.items, units: o.units }));
+      sessionStorage.setItem("ig-pedido", json);
+      location.href = "pagamento.html";
     } catch (e) {
-      /* sessão bloqueada: pagamento.html manda de volta para cá */
+      // Aba sem sessionStorage: o pedido vai no endereço (pagamento.html valida tudo de novo).
+      location.href = "pagamento.html#p=" + encodeURIComponent(json);
     }
-    location.href = "pagamento.html";
   };
 
   checkout.addEventListener("click", function () {

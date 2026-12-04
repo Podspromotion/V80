@@ -7,6 +7,8 @@ Simulações só deste servidor (o site publicado não tem nada disso):
   ?simular=sem-webgl   como se o navegador não tivesse WebGL
   ?simular=sem-modelo  o arquivo do produto 3D falha ao carregar
   ?simular=sem-pix     o pagamento não encontra credencial Pix ativa
+  ?simular=sem-cdn     os módulos da CDN do pagamento não carregam
+  ?simular=sem-storage a aba bloqueia o sessionStorage
 Dá para juntar: ?simular=rm,sem-webgl
 """
 from functools import partial
@@ -31,6 +33,18 @@ PATCHES = {
     ),
     # Pagamento: como se não houvesse credencial Pix ativa (js/supa.js só honra no localhost).
     "sem-pix": "window.__SIM_SEM_PIX=true;",
+    # Pagamento: os módulos da CDN (supabase-js e gerador de QR) não carregam.
+    "sem-cdn": (
+        '</script><script type="importmap">{"imports":{'
+        '"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm":"/nao-existe.js",'
+        '"https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.mjs":"/nao-existe.js"'
+        "}}</script><script>"
+    ),
+    # Aba que bloqueia o armazenamento da sessão (sessionStorage lança erro).
+    "sem-storage": (
+        "Object.defineProperty(window,'sessionStorage',{configurable:true,"
+        "get:function(){throw new DOMException('bloqueado','SecurityError')}});"
+    ),
 }
 
 

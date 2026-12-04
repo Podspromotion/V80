@@ -2,10 +2,22 @@
  * Página de pagamento: lê o pedido da sessão, gera (uma vez) o Pix com valor
  * exato e número do pedido, e mantém esse retrato se a página recarregar.
  */
-import { readOrder, loadSnapshot, createSnapshot, saveSnapshot, clearCheckout, whatsappUrl } from "./checkout.js";
-import { fetchActivePix } from "./supa.js";
+import { readOrder, orderFromHash, loadSnapshot, createSnapshot, saveSnapshot, clearCheckout, whatsappUrl } from "./checkout.js";
 import { WHATSAPP } from "./config.js";
-import { qrSvg } from "./qr.js";
+
+// supa.js e qr.js puxam bibliotecas da CDN: carregadas aqui dentro, com prazo,
+// para a página nunca ficar presa em "Preparando" se a CDN falhar.
+const LOAD_MS = 10000;
+let qrSvg = null;
+let fetchActivePix = null;
+
+function loadModules() {
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), LOAD_MS));
+  return Promise.race([Promise.all([import("./supa.js"), import("./qr.js")]), timeout]).then(([supa, qr]) => {
+    fetchActivePix = supa.fetchActivePix;
+    qrSvg = qr.qrSvg;
+  });
+}
 
 const FLAVORS = [
   "Watermelon Ice",
@@ -84,10 +96,24 @@ async function copy(button) {
   button._t = setTimeout(() => (button.textContent = label), 2000);
 }
 
+// Toda falha cai aqui: "indisponível" sempre com o caminho para falar com o vendedor.
+function showOff() {
+  setWhatsapp(WHATSAPP ? "https://wa.me/" + WHATSAPP.replace(/\D/g, "") : "");
+  showOnly("pay-off");
+}
+
 async function start() {
-  const order = readOrder(storage, FLAVORS);
+  // Sem sessionStorage, produto.html manda o pedido no hash (#p=...).
+  const order = readOrder(storage, FLAVORS) || orderFromHash(location.hash, FLAVORS);
   if (!order) {
     location.replace("produto.html");
+    return;
+  }
+
+  try {
+    await loadModules();
+  } catch (e) {
+    showOff();
     return;
   }
 
@@ -99,8 +125,7 @@ async function start() {
 
   const pix = await fetchActivePix();
   if (!pix) {
-    setWhatsapp(WHATSAPP ? "https://wa.me/" + WHATSAPP.replace(/\D/g, "") : "");
-    showOnly("pay-off");
+    showOff();
     return;
   }
 
@@ -109,7 +134,7 @@ async function start() {
     snap = createSnapshot(order, pix, window.IGNITE.price, Date.now());
   } catch (e) {
     // Credencial ativa que não monta um Pix válido: melhor indisponível do que um código errado.
-    showOnly("pay-off");
+    showOff();
     return;
   }
   saveSnapshot(storage, snap);

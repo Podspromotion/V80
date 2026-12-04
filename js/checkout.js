@@ -33,10 +33,11 @@ function remove(storage, key) {
 }
 
 // Pedido válido ou null. As unidades são somadas aqui, nunca lidas do pedido.
-export function readOrder(storage, flavors) {
+// `n` marca cada clique em Comprar: outro n = pedido novo, mesmo com os mesmos itens.
+function parseOrder(json, flavors) {
   let raw;
   try {
-    raw = JSON.parse(get(storage, ORDER_KEY));
+    raw = JSON.parse(json);
   } catch (e) {
     return null;
   }
@@ -47,7 +48,24 @@ export function readOrder(storage, flavors) {
     if (!Number.isInteger(it.units) || it.units < 1 || it.units > 99) return null;
     items.push({ flavor: it.flavor, units: it.units });
   }
-  return { items, units: items.reduce((a, i) => a + i.units, 0) };
+  const order = { items, units: items.reduce((a, i) => a + i.units, 0) };
+  if (typeof raw.n === "string" && /^[A-Za-z0-9]{1,32}$/.test(raw.n)) order.n = raw.n;
+  return order;
+}
+
+export function readOrder(storage, flavors) {
+  return parseOrder(get(storage, ORDER_KEY), flavors);
+}
+
+// Sem sessionStorage, produto.html manda o pedido em pagamento.html#p=<json>.
+export function orderFromHash(hash, flavors) {
+  const m = /^#p=(.+)$/.exec(hash || "");
+  if (!m) return null;
+  try {
+    return parseOrder(decodeURIComponent(m[1]), flavors);
+  } catch (e) {
+    return null;
+  }
 }
 
 export function createSnapshot(order, pix, priceFn, now, randomBytes) {
@@ -62,6 +80,7 @@ export function createSnapshot(order, pix, priceFn, now, randomBytes) {
     chave: pix.chave,
     titular: pix.titular,
     criadoEm: now,
+    n: order.n || null,
   };
 }
 
@@ -75,6 +94,7 @@ export function loadSnapshot(storage, order) {
     return null;
   }
   if (!snap || !order || !sameItems(snap.items, order.items)) return null;
+  if ((snap.n || null) !== (order.n || null)) return null;
   return snap;
 }
 

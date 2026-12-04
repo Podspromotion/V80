@@ -105,3 +105,26 @@ test("whatsappUrl com a mensagem do pedido", () => {
     "Olá! Paguei o pedido V807KQ2MD por Pix.\n2x Watermelon Ice\n1x Mint Ice\nTotal: R$ 264,00\nSegue o comprovante."
   );
 });
+
+// Revisão final: um novo "Comprar" com os mesmos itens é um pedido novo.
+test("loadSnapshot não reaproveita o retrato de outro Comprar (n diferente)", () => {
+  const s = withOrder({ items: ORDER.items, n: "a1" });
+  const snap = C.createSnapshot(C.readOrder(s, FLAVORS), PIX, price, 1);
+  C.saveSnapshot(s, snap);
+  assert.deepEqual(C.loadSnapshot(s, C.readOrder(s, FLAVORS)), snap, "recarregar mantém");
+  s.setItem(C.ORDER_KEY, JSON.stringify({ items: ORDER.items, n: "b2" }));
+  assert.equal(C.loadSnapshot(s, C.readOrder(s, FLAVORS)), null, "novo Comprar gera outro");
+});
+
+test("readOrder ignora n inválido", () =>
+  assert.deepEqual(C.readOrder(withOrder({ items: ORDER.items, n: "<x>" }), FLAVORS), ORDER));
+
+// Revisão final: sem sessionStorage o pedido viaja no hash da URL.
+test("orderFromHash lê o pedido do hash", () => {
+  const h = "#p=" + encodeURIComponent(JSON.stringify({ items: ORDER.items, n: "c3" }));
+  assert.deepEqual(C.orderFromHash(h, FLAVORS), { ...ORDER, n: "c3" });
+});
+
+for (const h of ["", "#", "#p=", "#p=%7Bquebrado", "#p=" + encodeURIComponent(JSON.stringify({ items: [{ flavor: "X", units: 1 }] })), "#q=1"]) {
+  test("orderFromHash recusa " + JSON.stringify(h), () => assert.equal(C.orderFromHash(h, FLAVORS), null));
+}
