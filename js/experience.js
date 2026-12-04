@@ -43,8 +43,19 @@ let introTl = null;
 // redesenhadas na ordem da página: a do capítulo atual fica por último e vale.
 const sAnims = [];
 let reconcileUntil = 0;
+// Vale enquanto a rolagem acabou de mexer ou enquanto algum scrub ainda está alcançando
+// a posição (num celular lento o alcance pode passar da janela de tempo fixa).
+const catchingUp = () =>
+  sAnims.some((a) => {
+    const tw = a.scrollTrigger && a.scrollTrigger.getTween();
+    return tw && tw.isActive();
+  });
 function reconcile() {
-  if (!sAnims.length || performance.now() > reconcileUntil) return;
+  if (!sAnims.length) return;
+  const now = performance.now();
+  // Mais um pouco depois do último alcance: o quadro em que o scrub termina também é corrigido.
+  if (catchingUp()) reconcileUntil = Math.max(reconcileUntil, now + 300);
+  if (now > reconcileUntil) return;
   // A primeira sempre (no topo ela devolve a pose do hero); as outras só se já começaram,
   // senão os valores iniciais dos capítulos de baixo sobrescreveriam o atual.
   sAnims.forEach((a, i) => {
@@ -183,16 +194,14 @@ async function initScene() {
   if (closeTl) closeTl.invalidate();
 }
 
+// Sem produto 3D os capítulos fixados ficariam vazios: a página passa para a versão
+// estática (a mesma do movimento reduzido), com a foto do produto.
+let no3d = false;
 function sceneFailed() {
+  if (no3d) return;
+  no3d = true;
   root.classList.add("no3d");
-  if (closeTl) {
-    closeTl.scrollTrigger.kill(true);
-    closeTl.kill();
-    closeTl = null;
-  }
-  const close = $("#close");
-  if (close) close.remove();
-  ScrollTrigger.refresh();
+  gsap.matchMediaRefresh();
 }
 
 /* ---------- Poses por capítulo ---------- */
@@ -205,8 +214,8 @@ function poses(m) {
   const explodeZ = m ? 14 : 7.4;
   const P = {
     gate: { rotY: -0.5, tiltX: 0.08, camZ: m ? 13 : 9, camY: 0, lookY: 0, posX: 0, modelY: m ? 0.6 : 0, exposure: 0.12, light: -1.2, explode: 0, alpha: 1 },
-    // Celular: produto na metade de cima (4%–48% da altura), título embaixo.
-    hero: { rotY: -0.35, tiltX: 0.06, camZ: m ? 12 : 6.6, posX: m ? 0 : 1.55, modelY: m ? 1.5 : 0, light: 0.5 },
+    // Celular: produto entre o cabeçalho fixo (~10% da altura) e o meio da tela, título embaixo.
+    hero: { rotY: -0.35, tiltX: 0.06, camZ: m ? 13.5 : 6.6, posX: m ? 0 : 1.55, modelY: m ? 1.3 : 0, light: 0.5 },
     spinA: { rotY: -0.35, tiltX: 0.06, camZ: m ? 11 : 7.2, posX: 0, modelY: m ? -0.1 : 0, light: 0.5 },
     spinB: { rotY: -0.35 + TAU, tiltX: 0.02, camZ: m ? 9.5 : 5.6, light: 0.5 + TAU },
     closeZ,
@@ -218,8 +227,9 @@ function poses(m) {
   // e não pode aparecer ao lado do nome de outro sabor.
   P.flav = { rotY: TAU * 2 - 0.45, tiltX: 0.12, camZ: m ? 12.5 : 8.6, posX: m ? 0 : 2.3, modelY: m ? -1.5 : -0.1, camY: 0, lookY: 0, alpha: 1 };
   P.flavSway = 0.9; // giro máximo durante os sabores, sem chegar ao verso
-  // No fim o produto fica na metade de cima e o título + botão na de baixo, sem se cobrirem.
-  P.cta = { rotY: TAU * 3, tiltX: 0, camZ: m ? 12 : 11.5, posX: 0, modelY: m ? 1.5 : 1.4, camY: 0, lookY: 0, alpha: 1 };
+  // No fim o produto fica na metade de cima (abaixo do cabeçalho fixo) e o título + botão
+  // na de baixo, sem se cobrirem.
+  P.cta = { rotY: TAU * 3, tiltX: 0, camZ: 13.5, posX: 0, modelY: m ? 1.3 : 1.5, camY: 0, lookY: 0, alpha: 1 };
   return P;
 }
 
@@ -475,14 +485,18 @@ function buildFull(m) {
   // Rolou durante a abertura: ela termina na hora e a rolagem assume o produto.
   // Sem isso, o fim da abertura sobrescreve a pose que a rolagem já definiu.
   const settleIntro = () => {
-    if (!introTl || !introTl.isActive()) return;
+    if (!introTl || introTl.progress() === 1) return;
     introTl.progress(1);
     ScrollTrigger.getAll().forEach((t) => {
       // progress() com o mesmo valor não redesenha: volta a 0 e reaplica.
       if (t.animation && t.vars.scrub && t.progress > 0) t.animation.progress(0, true).progress(t.progress, true);
     });
+    reconcileUntil = performance.now() + 1400;
   };
   window.addEventListener("scroll", settleIntro, { passive: true });
+  // Conexão lenta: a pessoa já rolou antes de a página montar. A abertura não volta o
+  // produto para o hero; termina na hora e a rolagem decide a pose.
+  if (window.scrollY > 4) settleIntro();
 
   // Animações do produto ligadas à rolagem, na ordem da página (ordem de criação).
   const touchesS = (a) =>
@@ -493,6 +507,10 @@ function buildFull(m) {
   });
   const markScroll = () => (reconcileUntil = performance.now() + 1400);
   window.addEventListener("scroll", markScroll, { passive: true });
+  // Remontou (virou o aparelho, cruzou 760px): desfazer a versão anterior devolve ao
+  // produto valores antigos; a pose volta a sair da posição da rolagem, sem esperar rolar.
+  // Não durante a abertura, que conduz o produto sozinha.
+  if (introPlayed && !(introTl && introTl.isActive())) markScroll();
 
   return () => {
     window.removeEventListener("scroll", settleIntro);
@@ -538,7 +556,13 @@ function buildReduced() {
   else IG.onConfirm = open;
   introPlayed = true;
   toneTriggers([]);
-  return () => root.classList.remove("rm");
+  // Sabores empilhados: cada um com a própria cor de fundo, parada (sem troca animada).
+  const panels = $$("#sabores .panel");
+  panels.forEach((p) => (p.style.backgroundColor = p.dataset.bg));
+  return () => {
+    root.classList.remove("rm");
+    panels.forEach((p) => (p.style.backgroundColor = ""));
+  };
 }
 
 /* ---------- Foto do produto (?still) para a imagem estática ---------- */
@@ -573,13 +597,13 @@ async function boot() {
     };
   }
 
-  const has3d = !reduceMQ.matches && webglOK();
-  if (!has3d && !reduceMQ.matches) {
-    root.classList.add("no3d");
-    const close = $("#close");
-    if (close) close.remove();
+  if (!reduceMQ.matches) {
+    if (webglOK()) initScene().catch(sceneFailed);
+    else {
+      no3d = true;
+      root.classList.add("no3d");
+    }
   }
-  if (has3d) initScene().catch(sceneFailed);
 
   // Fontes primeiro: o SplitText precisa medir com a fonte certa.
   await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]);
@@ -587,7 +611,7 @@ async function boot() {
   const mm = gsap.matchMedia();
   mm.add(
     { mobile: "(max-width: 760px)", desktop: "(min-width: 761px)", reduce: "(prefers-reduced-motion: reduce)" },
-    (ctx) => (ctx.conditions.reduce ? buildReduced() : buildFull(ctx.conditions.mobile))
+    (ctx) => (ctx.conditions.reduce || no3d ? buildReduced() : buildFull(ctx.conditions.mobile))
   );
 }
 

@@ -1,16 +1,65 @@
 """Servidor local para testar a landing (sem cache, para ver cada alteração na hora).
 
-Uso: python serve.py   (abre em http://localhost:5500)
+Uso: python serve.py   (abre em http://127.0.0.1:5500)
+
+Simulações só deste servidor (o site publicado não tem nada disso):
+  ?simular=rm          como se o aparelho pedisse movimento reduzido
+  ?simular=sem-webgl   como se o navegador não tivesse WebGL
+  ?simular=sem-modelo  o arquivo do produto 3D falha ao carregar
+Dá para juntar: ?simular=rm,sem-webgl
 """
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+# Roda antes de qualquer script da página.
+PATCHES = {
+    "rm": (
+        "(function(){var mm=window.matchMedia.bind(window);"
+        "window.matchMedia=function(q){"
+        "if(/prefers-reduced-motion:\\s*reduce/.test(q)){var n=function(){};"
+        "return{matches:true,media:q,onchange:null,addListener:n,removeListener:n,"
+        "addEventListener:n,removeEventListener:n,dispatchEvent:function(){return false}}}"
+        "return mm(q)}})();"
+    ),
+    "sem-webgl": (
+        "(function(){var g=HTMLCanvasElement.prototype.getContext;"
+        "HTMLCanvasElement.prototype.getContext=function(t){"
+        "if(/webgl/i.test(t))return null;return g.apply(this,arguments)}})();"
+    ),
+}
 
 
 class NoCache(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
+
+    def do_GET(self):
+        url = urlsplit(self.path)
+        # ?simular=sem-modelo: o modelo 3D não carrega (testa a troca para a versão estática).
+        referer = self.headers.get("Referer", "")
+        if url.path.endswith(".glb") and "sem-modelo" in referer:
+            return self.send_error(404)
+        wanted = [s for v in parse_qs(url.query).get("simular", []) for s in v.split(",")]
+        patches = [PATCHES[s] for s in wanted if s in PATCHES]
+        page = url.path.lstrip("/") or "index.html"
+        root = Path(self.directory).resolve()
+        file = (root / page).resolve()
+        inside = root in file.parents
+        if not patches or not page.endswith(".html") or not inside or not file.is_file():
+            return super().do_GET()
+
+        html = file.read_text(encoding="utf-8")
+        script = "<script>" + "".join(patches) + "</script>"
+        html = html.replace("<head>", "<head>\n  " + script, 1)
+        body = html.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
 
 if __name__ == "__main__":

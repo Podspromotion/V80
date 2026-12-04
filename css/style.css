@@ -240,6 +240,52 @@ a:focus-visible {
   text-decoration: none;
 }
 
+/* Landing: o cabeçalho fica fixo acima do produto 3D e do texto da frente */
+.top-fixed {
+  position: fixed;
+  z-index: 6;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+/* Véu leve no topo: o cabeçalho continua legível sobre o produto e as cores dos sabores */
+.top-fixed::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -24px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0));
+}
+
+/* Enquanto o portão de idade está aberto, o cabeçalho não aparece nem recebe foco */
+html.gate-open .top-fixed {
+  visibility: hidden;
+}
+
+.top-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--mint);
+  border-radius: 999px;
+  color: var(--ice);
+  font-weight: 600;
+  transition: background-color 200ms ease, border-color 200ms ease, transform 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .top-cta:hover {
+    background: var(--melon);
+    border-color: var(--melon);
+  }
+}
+
+.top-cta:active {
+  transform: scale(0.96);
+}
+
 /* Portão de idade */
 
 .gate {
@@ -966,6 +1012,13 @@ html.gate-open .gate {
   display: block;
 }
 
+/* Sem o produto girando, as três frases do giro ficam empilhadas e alinhadas do mesmo jeito */
+.rm .spin .ch {
+  align-self: center;
+  padding-top: 0;
+  text-align: center;
+}
+
 .rm .flavors-h {
   height: auto;
 }
@@ -1018,6 +1071,7 @@ html.gate-open .gate {
 /* Modo de foto (gera a imagem estática do produto) */
 
 .still-mode main,
+.still-mode .top-fixed,
 .still-mode #front,
 .still-mode #fx,
 .still-mode .gate,
