@@ -2,7 +2,18 @@
  * Página de pagamento: lê o pedido da sessão, gera (uma vez) o Pix com valor
  * exato e número do pedido, e mantém esse retrato se a página recarregar.
  */
-import { readOrder, orderFromHash, loadSnapshot, createSnapshot, saveSnapshot, clearCheckout, whatsappUrl } from "./checkout.js";
+import {
+  readOrder,
+  orderFromHash,
+  loadSnapshot,
+  createSnapshot,
+  saveSnapshot,
+  clearCheckout,
+  whatsappUrl,
+  validateEntrega,
+  readEntrega,
+  saveEntrega,
+} from "./checkout.js";
 import { WHATSAPP } from "./config.js";
 
 // supa.js e qr.js puxam bibliotecas da CDN: carregadas aqui dentro, com prazo,
@@ -41,8 +52,17 @@ try {
 const brl = (n) => "R$ " + n.toFixed(2).replace(".", ",");
 
 function showOnly(id) {
-  for (const s of ["pay-loading", "pay-off", "pay-ready"]) $(s).hidden = s !== id;
+  for (const s of ["pay-loading", "pay-off", "pay-form", "pay-ready"]) $(s).hidden = s !== id;
 }
+
+const reduced = () =>
+  document.documentElement.classList.contains("rm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Estado da página: pedido, Pix ativo, retrato do pagamento e dados de entrega.
+let order = null;
+let pix = null;
+let snap = null;
+let entrega = null;
 
 function setWhatsapp(href) {
   document.querySelectorAll("[data-wa]").forEach((a) => {
@@ -52,7 +72,7 @@ function setWhatsapp(href) {
   $("pay-no-wa").hidden = !!WHATSAPP;
 }
 
-function render(snap) {
+function render() {
   $("pay-id").textContent = snap.id;
   $("pay-items").replaceChildren(
     ...snap.items.map((i) => {
@@ -69,9 +89,56 @@ function render(snap) {
   $("step-total").textContent = brl(snap.total);
   $("step-titular").textContent = snap.titular;
   $("step-id").textContent = snap.id;
-  setWhatsapp(WHATSAPP ? whatsappUrl(WHATSAPP, snap) : "");
+  $("pay-ship").textContent =
+    entrega.nome + "\n" + entrega.endereco + (entrega.telefone ? "\nTel.: " + entrega.telefone : "");
+  setWhatsapp(WHATSAPP ? whatsappUrl(WHATSAPP, snap, entrega) : "");
   showOnly("pay-ready");
 }
+
+// ---------------------------------------------------------------- dados de entrega
+
+const form = $("pay-form");
+const CAMPOS = ["nome", "endereco", "telefone"];
+
+function showForm(focus) {
+  if (entrega) for (const c of CAMPOS) form[c].value = entrega[c];
+  showOnly("pay-form");
+  if (focus) form.nome.focus();
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  for (const c of CAMPOS) {
+    form.querySelector('[data-err="' + c + '"]').textContent = "";
+    form[c].removeAttribute("aria-invalid");
+  }
+  const r = validateEntrega({ nome: form.nome.value, endereco: form.endereco.value, telefone: form.telefone.value });
+  if (!r.ok) {
+    for (const err of r.errors) {
+      form.querySelector('[data-err="' + err.campo + '"]').textContent = err.msg;
+      form[err.campo].setAttribute("aria-invalid", "true");
+    }
+    form[r.errors[0].campo].focus();
+    return;
+  }
+  entrega = r.values;
+  saveEntrega(storage, entrega);
+
+  if (!snap) {
+    try {
+      snap = createSnapshot(order, pix, window.IGNITE.price, Date.now());
+    } catch (err) {
+      // Credencial ativa que não monta um Pix válido: melhor indisponível do que um código errado.
+      showOff();
+      return;
+    }
+    saveSnapshot(storage, snap);
+  }
+  render();
+  $("content").querySelector(".pay").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+});
+
+$("pay-edit").addEventListener("click", () => showForm(true));
 
 // Copiar: área de transferência quando dá; senão seleciona o texto para o comprador copiar.
 async function copy(button) {
@@ -104,7 +171,7 @@ function showOff() {
 
 async function start() {
   // Sem sessionStorage, produto.html manda o pedido no hash (#p=...).
-  const order = readOrder(storage, FLAVORS) || orderFromHash(location.hash, FLAVORS);
+  order = readOrder(storage, FLAVORS) || orderFromHash(location.hash, FLAVORS);
   if (!order) {
     location.replace("produto.html");
     return;
@@ -117,28 +184,20 @@ async function start() {
     return;
   }
 
-  const saved = loadSnapshot(storage, order);
-  if (saved) {
-    render(saved);
-    return;
+  // Pagamento já aberto nesta aba: mantém o mesmo retrato (chave e preço).
+  snap = loadSnapshot(storage, order);
+  entrega = readEntrega(storage);
+  if (!snap) {
+    // Confere o Pix antes do formulário: ninguém preenche o endereço à toa.
+    pix = await fetchActivePix();
+    if (!pix) {
+      showOff();
+      return;
+    }
   }
 
-  const pix = await fetchActivePix();
-  if (!pix) {
-    showOff();
-    return;
-  }
-
-  let snap;
-  try {
-    snap = createSnapshot(order, pix, window.IGNITE.price, Date.now());
-  } catch (e) {
-    // Credencial ativa que não monta um Pix válido: melhor indisponível do que um código errado.
-    showOff();
-    return;
-  }
-  saveSnapshot(storage, snap);
-  render(snap);
+  if (snap && entrega) render();
+  else showForm(false);
 }
 
 document.querySelectorAll("button.copy").forEach((b) => b.addEventListener("click", () => copy(b)));

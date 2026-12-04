@@ -148,6 +148,83 @@
   margin-top: 0;
 }
 
+/* Dados de entrega, antes do Pix */
+.pay-form {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+  margin-top: 40px;
+}
+
+.pay-form-title {
+  font-family: "Unbounded", system-ui, sans-serif;
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+  letter-spacing: -0.03em;
+}
+
+.pay-form label {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.pay-form input,
+.pay-form textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--ice);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.pay-form input:focus-visible,
+.pay-form textarea:focus-visible,
+.pay-edit:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.pay-form [aria-invalid="true"] {
+  border-color: #ff8a95;
+}
+
+.pay-form .field-error {
+  color: #ff8a95;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.pay-form .field-error:empty {
+  display: none;
+}
+
+.pay-form .btn {
+  justify-self: start;
+  margin-top: 16px;
+}
+
+.pay-ship {
+  margin-top: 8px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pay-edit {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mint);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Entrada: sobe e aparece, em sequência curta. Sem animação com movimento reduzido. */
 .pay-grid:not([hidden]) > * {
   animation: pay-rise 520ms var(--ease-out) both;
@@ -207,7 +284,8 @@
     padding: 14px 12px;
   }
 
-  .pay-actions .btn {
+  .pay-actions .btn,
+  .pay-form .btn {
     width: 100%;
   }
 }

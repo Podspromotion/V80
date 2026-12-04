@@ -52,6 +52,25 @@
         <a class="btn" data-wa hidden target="_blank" rel="noopener">Falar no WhatsApp</a>
       </div>
 
+      <form id="pay-form" class="pay-form" hidden novalidate aria-labelledby="pay-form-title">
+        <h2 id="pay-form-title" class="pay-form-title">Seus dados de entrega</h2>
+        <p class="muted small">Vão só na mensagem para o vendedor. O site não guarda.</p>
+        <label>Nome completo
+          <input name="nome" autocomplete="name" maxlength="80" required aria-describedby="err-nome">
+        </label>
+        <span class="field-error" id="err-nome" data-err="nome" role="alert"></span>
+        <label>Endereço completo
+          <textarea name="endereco" rows="4" maxlength="300" autocomplete="street-address" required aria-describedby="err-endereco"
+            placeholder="Via Roma 10, interno 3, 20121 Milano (MI)"></textarea>
+        </label>
+        <span class="field-error" id="err-endereco" data-err="endereco" role="alert"></span>
+        <label>Telefone (opcional)
+          <input name="telefone" type="tel" autocomplete="tel" maxlength="20" aria-describedby="err-telefone">
+        </label>
+        <span class="field-error" id="err-telefone" data-err="telefone" role="alert"></span>
+        <button class="btn" type="submit">Continuar para o Pix</button>
+      </form>
+
       <div id="pay-ready" class="pay-grid" hidden>
         <div class="pay-order">
           <p class="pay-label">Pedido</p>
@@ -60,6 +79,9 @@
           <p class="pay-label">Total</p>
           <p class="pay-total" id="pay-total"></p>
           <p class="muted small">Para <span id="pay-titular"></span></p>
+          <p class="pay-label">Entregar em</p>
+          <p class="pay-ship" id="pay-ship"></p>
+          <button type="button" class="pay-edit" id="pay-edit">Alterar</button>
         </div>
 
         <div class="pay-qr">

@@ -128,3 +128,74 @@ test("orderFromHash lê o pedido do hash", () => {
 for (const h of ["", "#", "#p=", "#p=%7Bquebrado", "#p=" + encodeURIComponent(JSON.stringify({ items: [{ flavor: "X", units: 1 }] })), "#q=1"]) {
   test("orderFromHash recusa " + JSON.stringify(h), () => assert.equal(C.orderFromHash(h, FLAVORS), null));
 }
+
+// Dados de entrega (campo livre), preenchidos antes do Pix.
+const ENTREGA = { nome: "Maria Silva", endereco: "Via Roma 10, interno 3\n20121 Milano (MI)", telefone: "+39 333 123 4567" };
+
+test("chave de sessão da entrega", () => assert.equal(C.ENTREGA_KEY, "ig-entrega"));
+
+test("validateEntrega aceita e limpa os espaços", () => {
+  const r = C.validateEntrega({ nome: "  Maria   Silva ", endereco: "  Via Roma 10,   interno 3 \n\n 20121 Milano (MI)  ", telefone: " +39 333 123 4567 " });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.values, ENTREGA);
+});
+
+test("validateEntrega aceita sem telefone", () => {
+  const r = C.validateEntrega({ ...ENTREGA, telefone: "   " });
+  assert.equal(r.ok, true);
+  assert.equal(r.values.telefone, "");
+});
+
+for (const [name, input, campo] of [
+  ["nome vazio", { ...ENTREGA, nome: "  " }, "nome"],
+  ["nome de 1 letra", { ...ENTREGA, nome: "M" }, "nome"],
+  ["nome com 81", { ...ENTREGA, nome: "a".repeat(81) }, "nome"],
+  ["endereço vazio", { ...ENTREGA, endereco: "" }, "endereco"],
+  ["endereço curto", { ...ENTREGA, endereco: "Via Roma" }, "endereco"],
+  ["endereço com 301", { ...ENTREGA, endereco: "a".repeat(301) }, "endereco"],
+  ["telefone com letras", { ...ENTREGA, telefone: "ligar depois" }, "telefone"],
+  ["campos ausentes", {}, "nome"],
+]) {
+  test("validateEntrega recusa " + name, () => {
+    const r = C.validateEntrega(input);
+    assert.equal(r.ok, false);
+    assert.ok(r.errors.some((e) => e.campo === campo && e.msg), JSON.stringify(r.errors));
+  });
+}
+
+test("saveEntrega e readEntrega guardam na aba", () => {
+  const s = memStorage();
+  C.saveEntrega(s, ENTREGA);
+  assert.deepEqual(C.readEntrega(s), ENTREGA);
+});
+
+test("readEntrega recusa dado guardado inválido ou quebrado", () => {
+  const s = memStorage();
+  s.setItem(C.ENTREGA_KEY, JSON.stringify({ nome: "", endereco: "x" }));
+  assert.equal(C.readEntrega(s), null);
+  s.setItem(C.ENTREGA_KEY, "{quebrado");
+  assert.equal(C.readEntrega(s), null);
+  assert.equal(C.readEntrega(null), null);
+  assert.equal(C.readEntrega(brokenStorage), null);
+  assert.doesNotThrow(() => C.saveEntrega(brokenStorage, ENTREGA));
+});
+
+test("clearCheckout também apaga a entrega", () => {
+  const s = memStorage();
+  C.saveEntrega(s, ENTREGA);
+  C.clearCheckout(s);
+  assert.equal(s.getItem(C.ENTREGA_KEY), null);
+});
+
+test("whatsappUrl com a entrega", () => {
+  const snap = { id: "V807KQ2MD", items: ORDER.items, units: 3, total: 264 };
+  const prefix = "https://wa.me/393331234567?text=";
+  const url = C.whatsappUrl("+39 333 123 4567", snap, ENTREGA);
+  assert.ok(url.startsWith(prefix));
+  assert.equal(
+    decodeURIComponent(url.slice(prefix.length)),
+    "Olá! Paguei o pedido V807KQ2MD por Pix.\n2x Watermelon Ice\n1x Mint Ice\nTotal: R$ 264,00\n\nEntrega:\nMaria Silva\nVia Roma 10, interno 3\n20121 Milano (MI)\nTel.: +39 333 123 4567\n\nSegue o comprovante."
+  );
+  const semTel = decodeURIComponent(C.whatsappUrl("39", snap, { ...ENTREGA, telefone: "" }).split("?text=")[1]);
+  assert.ok(!semTel.includes("Tel.:"));
+});
