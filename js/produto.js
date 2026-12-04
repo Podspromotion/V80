@@ -147,6 +147,16 @@
     return { items: items, units: units, total: IG.price(units).total };
   }
 
+  // Pagamento por Pix: o pedido vai na sessão para pagamento.html (que recalcula o total).
+  window.startCheckout = function (o) {
+    try {
+      sessionStorage.setItem("ig-pedido", JSON.stringify({ items: o.items, units: o.units }));
+    } catch (e) {
+      /* sessão bloqueada: pagamento.html manda de volta para cá */
+    }
+    location.href = "pagamento.html";
+  };
+
   checkout.addEventListener("click", function () {
     var o = order();
     if (!o.units) return;

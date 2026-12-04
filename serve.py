@@ -6,6 +6,7 @@ Simulações só deste servidor (o site publicado não tem nada disso):
   ?simular=rm          como se o aparelho pedisse movimento reduzido
   ?simular=sem-webgl   como se o navegador não tivesse WebGL
   ?simular=sem-modelo  o arquivo do produto 3D falha ao carregar
+  ?simular=sem-pix     o pagamento não encontra credencial Pix ativa
 Dá para juntar: ?simular=rm,sem-webgl
 """
 from functools import partial
@@ -28,6 +29,8 @@ PATCHES = {
         "HTMLCanvasElement.prototype.getContext=function(t){"
         "if(/webgl/i.test(t))return null;return g.apply(this,arguments)}})();"
     ),
+    # Pagamento: como se não houvesse credencial Pix ativa (js/supa.js só honra no localhost).
+    "sem-pix": "window.__SIM_SEM_PIX=true;",
 }
 
 

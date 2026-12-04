@@ -1,0 +1,213 @@
+/* Página de pagamento por Pix */
+
+.pay {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 110px var(--pad) 96px;
+}
+
+.pay h1 {
+  font-size: clamp(2.2rem, 7vw, 5.5rem);
+}
+
+#pay-loading {
+  margin-top: 32px;
+}
+
+.pay-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-areas:
+    "order qr"
+    "steps qr"
+    "actions actions";
+  gap: 40px 64px;
+  margin-top: 48px;
+}
+
+.pay-order {
+  grid-area: order;
+}
+
+.pay-qr {
+  grid-area: qr;
+}
+
+.pay-steps {
+  grid-area: steps;
+}
+
+.pay-actions {
+  grid-area: actions;
+}
+
+.pay-label {
+  display: block;
+  margin-top: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pay-label:first-child {
+  margin-top: 0;
+}
+
+.pay-id,
+.pay-total {
+  font-family: "Unbounded", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-id {
+  font-size: clamp(1.3rem, 3vw, 1.9rem);
+}
+
+.pay-total {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  color: var(--melon);
+}
+
+.pay-items {
+  list-style: none;
+  margin-top: 10px;
+  color: var(--mint);
+}
+
+.qr-box {
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  padding: 14px;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.qr-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.copy-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.copy-row input {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--ice);
+  font: inherit;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+}
+
+.copy-row input:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 2px;
+}
+
+/* Largura fixa: "Copiado" e "Selecione e copie" não empurram o campo */
+.copy-row .btn {
+  margin-top: 0;
+  min-width: 11.5em;
+  padding: 14px 18px;
+}
+
+.pay-steps {
+  padding-left: 1.3em;
+  color: var(--ice);
+}
+
+.pay-steps li + li {
+  margin-top: 10px;
+}
+
+.pay-steps b {
+  color: var(--melon);
+}
+
+.pay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.pay-actions .btn {
+  margin-top: 0;
+}
+
+/* Entrada: sobe e aparece, em sequência curta. Sem animação com movimento reduzido. */
+.pay-grid:not([hidden]) > * {
+  animation: pay-rise 520ms var(--ease-out) both;
+}
+
+.pay-grid > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.pay-grid > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.pay-grid > :nth-child(4) {
+  animation-delay: 180ms;
+}
+
+@keyframes pay-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.rm .pay-grid > * {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-grid > * {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .pay {
+    padding-top: 96px;
+  }
+
+  .pay-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "order"
+      "qr"
+      "steps"
+      "actions";
+    gap: 32px;
+  }
+
+  .qr-box {
+    margin: 0 auto;
+  }
+
+  .copy-row .btn {
+    min-width: 0;
+    width: 9.5em;
+    padding: 14px 12px;
+  }
+
+  .pay-actions .btn {
+    width: 100%;
+  }
+}

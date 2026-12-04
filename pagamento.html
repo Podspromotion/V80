@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagamento por Pix | IGNITE V80</title>
+  <meta name="robots" content="noindex">
+  <script>
+    (function (d) {
+      d.classList.add("js");
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("rm");
+      try {
+        if (sessionStorage.getItem("ageOk") !== "1") d.classList.add("gate-open");
+      } catch (e) {
+        d.classList.add("gate-open");
+      }
+    })(document.documentElement);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pagamento.css">
+</head>
+<body>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div id="age-gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <h2 id="gate-title">Você tem mais de 18 anos?</h2>
+    <p>Este site é apenas para maiores de 18 anos. O produto contém nicotina.</p>
+    <div class="gate-actions">
+      <button type="button" id="gate-yes" class="btn">Sim</button>
+      <button type="button" id="gate-no" class="btn btn-ghost">Não</button>
+    </div>
+  </div>
+
+  <main id="content">
+    <header class="top">
+      <a href="index.html" class="wordmark">IGNITE V80</a>
+      <a href="produto.html" class="back">Voltar</a>
+    </header>
+
+    <section class="pay">
+      <h1>Pagamento por Pix</h1>
+
+      <p id="pay-loading" class="muted" role="status">Preparando o seu Pix…</p>
+
+      <div id="pay-off" hidden>
+        <p class="lede">Pagamento indisponível no momento.</p>
+        <p class="muted">Tente de novo em alguns minutos ou fale com o vendedor.</p>
+        <a class="btn" data-wa hidden target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+
+      <div id="pay-ready" class="pay-grid" hidden>
+        <div class="pay-order">
+          <p class="pay-label">Pedido</p>
+          <p class="pay-id" id="pay-id"></p>
+          <ul class="pay-items" id="pay-items"></ul>
+          <p class="pay-label">Total</p>
+          <p class="pay-total" id="pay-total"></p>
+          <p class="muted small">Para <span id="pay-titular"></span></p>
+        </div>
+
+        <div class="pay-qr">
+          <div class="qr-box" id="pay-qr" aria-label="QR code do Pix"></div>
+
+          <label class="pay-label" for="pay-code">Pix Copia e Cola</label>
+          <div class="copy-row">
+            <input id="pay-code" readonly spellcheck="false">
+            <button type="button" class="btn btn-ghost copy" data-copy="pay-code">Copiar</button>
+          </div>
+
+          <label class="pay-label" for="pay-key">Chave aleatória</label>
+          <div class="copy-row">
+            <input id="pay-key" readonly spellcheck="false">
+            <button type="button" class="btn btn-ghost copy" data-copy="pay-key">Copiar</button>
+          </div>
+        </div>
+
+        <ol class="pay-steps">
+          <li>Abra o app do seu banco e entre em Pix.</li>
+          <li>Escolha "Ler QR code" ou "Pix Copia e Cola".</li>
+          <li>Confira o valor (<b id="step-total"></b>) e o nome <b id="step-titular"></b>.</li>
+          <li>Pague e envie o comprovante com o número do pedido <b id="step-id"></b>.</li>
+        </ol>
+
+        <div class="pay-actions">
+          <a class="btn" data-wa hidden target="_blank" rel="noopener">Enviar comprovante no WhatsApp</a>
+          <p class="muted" id="pay-no-wa" hidden>Envie o comprovante com o número do pedido ao vendedor.</p>
+          <button type="button" class="btn btn-ghost" id="pay-new">Fazer outro pedido</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/fx.js"></script>
+  <script type="module" src="js/pagamento.js"></script>
+</body>
+</html>
