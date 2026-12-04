@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel Pix | IGNITE V80</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <main class="adm">
+    <header class="adm-top">
+      <p class="wordmark">IGNITE V80 · Painel Pix</p>
+      <button type="button" class="link" id="logout" hidden>Sair</button>
+    </header>
+
+    <p id="boot" class="muted" role="status">Carregando…</p>
+    <p id="no-config" class="adm-error" hidden>O painel ainda não está ligado ao banco de dados (js/config.js).</p>
+
+    <!-- Login -->
+    <form id="login" class="card" hidden>
+      <h1>Entrar</h1>
+      <label>E-mail <input type="email" name="email" autocomplete="username" required></label>
+      <label>Senha <input type="password" name="password" autocomplete="current-password" required></label>
+      <p class="adm-error" data-msg role="alert"></p>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+
+    <!-- Cadastro do 2FA (primeiro acesso) -->
+    <form id="mfa-enroll" class="card" hidden>
+      <h1>Ative o 2FA</h1>
+      <p class="muted">Leia o QR com um app autenticador (Google Authenticator, Authy, 1Password…) e digite o código de 6 dígitos.</p>
+      <img id="enroll-qr" alt="QR code do autenticador" width="200" height="200">
+      <p class="muted small">Sem câmera? Digite este código no app: <code id="enroll-secret"></code></p>
+      <label>Código <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required></label>
+      <p class="adm-error" data-msg role="alert"></p>
+      <button class="btn" type="submit">Confirmar</button>
+    </form>
+
+    <!-- Código do 2FA (demais acessos) -->
+    <form id="mfa-verify" class="card" hidden>
+      <h1>Código do autenticador</h1>
+      <label>Código <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required></label>
+      <p class="adm-error" data-msg role="alert"></p>
+      <button class="btn" type="submit">Confirmar</button>
+    </form>
+
+    <!-- Conta sem permissão -->
+    <section id="not-admin" class="card" hidden>
+      <h1>Sem permissão</h1>
+      <p class="muted">Esta conta não administra as credenciais Pix.</p>
+    </section>
+
+    <!-- Painel -->
+    <div id="painel" hidden>
+      <section class="card" aria-labelledby="active-title">
+        <h2 id="active-title">Credencial ativa</h2>
+        <p id="stale" class="adm-warn" hidden>Troca do dia pendente: a credencial tem mais de 24 horas.</p>
+        <p id="none" class="adm-warn" hidden>Nenhuma credencial ativa. O checkout mostra "Pagamento indisponível".</p>
+        <div id="active" class="active" hidden>
+          <div class="qr-box" id="active-qr"></div>
+          <dl>
+            <dt>Chave</dt>
+            <dd><span id="active-key"></span> <button type="button" class="link" id="show-key">Mostrar</button></dd>
+            <dt>Titular</dt><dd id="active-titular"></dd>
+            <dt>Cidade</dt><dd id="active-cidade"></dd>
+            <dt>Banco</dt><dd id="active-banco"></dd>
+            <dt>Atualizada</dt><dd id="active-when"></dd>
+          </dl>
+        </div>
+      </section>
+
+      <form class="card" id="nova" novalidate aria-labelledby="nova-title">
+        <h2 id="nova-title">Nova credencial</h2>
+        <label>Chave aleatória <input name="chave" spellcheck="false" autocomplete="off" required>
+          <span class="field-error" data-err="chave"></span></label>
+        <div class="two">
+          <label>Titular (como aparece no banco) <input name="titular" autocomplete="off" required>
+            <span class="field-error" data-err="titular"></span></label>
+          <label>Cidade do titular <input name="cidade" autocomplete="off" required>
+            <span class="field-error" data-err="cidade"></span></label>
+        </div>
+        <label>Banco <input name="banco" autocomplete="off" required>
+          <span class="field-error" data-err="banco"></span></label>
+        <label>QR code em PNG (opcional) <input type="file" name="png" accept="image/png">
+          <span class="field-error" data-err="png"></span></label>
+        <label>Pix Copia e Cola (opcional) <textarea name="copiaCola" rows="3" spellcheck="false"></textarea>
+          <span class="field-error" data-err="copiaCola"></span></label>
+        <p class="adm-error" data-msg role="alert"></p>
+        <button class="btn" type="submit">Revisar</button>
+
+        <div id="review" class="review" hidden>
+          <h3>Confira antes de ativar</h3>
+          <div class="qr-box" id="review-qr"></div>
+          <dl id="review-list"></dl>
+          <div class="review-actions">
+            <button type="button" class="btn" id="activate">Ativar esta credencial</button>
+            <button type="button" class="btn btn-ghost" id="cancel">Corrigir</button>
+          </div>
+        </div>
+      </form>
+
+      <section class="card" aria-labelledby="hist-title">
+        <h2 id="hist-title">Histórico</h2>
+        <p class="muted" id="hist-empty" hidden>Nenhuma troca ainda.</p>
+        <div class="table-wrap">
+          <table id="hist" hidden>
+            <thead><tr><th>Quando</th><th>Ação</th><th>Banco</th><th>Titular</th><th>Chave</th><th>Por</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

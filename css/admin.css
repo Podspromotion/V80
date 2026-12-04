@@ -1,0 +1,220 @@
+/* Painel Pix: utilitário, sem efeitos. Reaproveita cores e botões de style.css. */
+
+body.admin::before {
+  display: none;
+}
+
+.adm {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px var(--pad) 80px;
+}
+
+.adm-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.adm h1,
+.adm h2,
+.adm h3 {
+  font-family: "Unbounded", system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.adm h1 {
+  font-size: 1.8rem;
+}
+
+.adm h2 {
+  font-size: 1.3rem;
+}
+
+.adm h3 {
+  font-size: 1.05rem;
+  margin-top: 8px;
+}
+
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+  border: 1px solid var(--hair);
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.card > .btn {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.adm label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.adm input,
+.adm textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--ice);
+  font: inherit;
+  font-weight: 400;
+}
+
+.adm input:focus-visible,
+.adm textarea:focus-visible,
+.link:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.adm input[type="file"] {
+  padding: 10px;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field-error,
+.adm-error {
+  color: #ff8a95;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.field-error:empty,
+.adm-error:empty {
+  display: none;
+}
+
+.adm-warn {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 77, 94, 0.14);
+  color: #ffc2c8;
+  font-weight: 600;
+}
+
+.link {
+  border: 0;
+  background: none;
+  color: var(--mint);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.active,
+.review {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.review {
+  grid-template-columns: 200px minmax(0, 1fr);
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+
+.review h3,
+.review-actions {
+  grid-column: 1 / -1;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.review-actions .btn {
+  margin-top: 0;
+}
+
+.qr-box {
+  padding: 10px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.qr-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.adm dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 16px;
+}
+
+.adm dt {
+  color: var(--muted);
+}
+
+.adm dd {
+  overflow-wrap: anywhere;
+}
+
+#enroll-qr {
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+#hist {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+#hist th,
+#hist td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hair);
+  text-align: left;
+  white-space: nowrap;
+}
+
+#hist th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .two,
+  .active,
+  .review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .active .qr-box,
+  .review .qr-box {
+    max-width: 220px;
+  }
+}
